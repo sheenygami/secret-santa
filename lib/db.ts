@@ -56,9 +56,26 @@ export async function addParticipant(part: Omit<Participant, 'id' | 'created_at'
 export async function deleteParticipant(id: number): Promise<void> {
   if (!hasSupabase) {
     const all = await getParticipants()
+    const target = all.find((p) => p.id === id)
     const filtered = all.filter((p) => p.id !== id)
     localStorage.setItem('santa_participants', JSON.stringify(filtered))
+    // Remove any assignment involving this name so a re-added name is fresh
+    if (target) {
+      const raw = localStorage.getItem('santa_assignments')
+      const assigns = raw ? JSON.parse(raw) : []
+      const kept = assigns.filter((a: any) => a.drawer_name !== target.name && a.giftee_name !== target.name)
+      localStorage.setItem('santa_assignments', JSON.stringify(kept))
+    }
     return
+  }
+  // Look up the name so we can clear their assignments too
+  const { data: row } = await supabase.from('participants').select('name').eq('id', id).single()
+  const name = row?.name
+  if (name) {
+    // Reset their giftee AND any assignment where they were someone else's giftee
+    await supabase.from('assignments').delete().or(`drawer_name.eq.${name},giftee_name.eq.${name}`)
+    // Clear any "cannot draw" that pointed at this person (frees whoever drew them)
+    await supabase.from('participants').update({ cannot_draw: null, cannot_draw_year: null }).eq('cannot_draw', name)
   }
   await supabase.from('participants').delete().eq('id', id)
 }
