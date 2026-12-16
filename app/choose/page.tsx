@@ -36,6 +36,9 @@ export default function ChoosePage() {
       </nav>
       <div className="dashboard-container">
         <div className="container">
+          <div style={{maxWidth: '600px', margin: '0 auto', textAlign: 'left', marginBottom: '1rem'}}>
+            <Link href="/" style={{color: '#ffffff', textDecoration: 'none', fontSize: '0.95rem', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.5rem 0'}}>← Go Back</Link>
+          </div>
           <div className="form-card">
             <div className="auth-header">
               <h1 style={{fontFamily: "'Mountains of Christmas', cursive", fontSize: '2.5rem', color: 'var(--christmas-red)', marginBottom: '0.5rem'}}>Step 1</h1>
