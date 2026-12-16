@@ -1,7 +1,10 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+// Public project URL + publishable (anon) key. These are safe to expose in the
+// client bundle — they are protected by Row-Level Security in Supabase.
+// Environment variables override them when present.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://zhikeisqavdvfbzyfdve.supabase.co'
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_jkGiGAY9W5vafIlA6e72oQ_NsL4gIwU'
 
 export const hasSupabase = !!(supabaseUrl && supabaseKey)
 
