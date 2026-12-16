@@ -3,12 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
-import { getParticipants, getAssignments, addAssignment, getWishlist, WishlistItem } from '@/lib/db'
+import { getParticipants, getAssignments, addAssignment } from '@/lib/db'
 
 export default function YeyPage() {
   const [name, setName] = useState('')
   const [giftee, setGiftee] = useState('')
-  const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -36,7 +35,6 @@ export default function YeyPage() {
       const existing = assignments.find((a) => a.drawer_name === n && a.generation === gen)
       if (existing) {
         setGiftee(existing.giftee_name)
-        setWishlist(await getWishlist(existing.giftee_name, gen))
         return
       }
 
@@ -58,7 +56,6 @@ export default function YeyPage() {
 
       const chosen = candidates[Math.floor(Math.random() * candidates.length)]
       setGiftee(chosen)
-      setWishlist(await getWishlist(chosen, gen))
       await addAssignment({ drawer_name: n, giftee_name: chosen, generation: gen })
     }
 
@@ -95,21 +92,6 @@ export default function YeyPage() {
                     <p style={{color: '#92400e', fontSize: '1.1rem', fontWeight: 700, margin: 0}}>❗ IMPORTANT ❗</p>
                     <p style={{color: '#92400e', margin: '0.5rem 0 0 0'}}>Please remember your giftee&apos;s name.</p>
                     <p style={{color: '#92400e', margin: '0.25rem 0 0 0'}}><strong>List the name</strong> down or take a <strong>screenshot</strong>.</p>
-                  </div>
-                  <div style={{background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '1rem 1.25rem', marginBottom: '1.5rem', textAlign: 'left'}}>
-                    <p style={{color: '#374151', fontWeight: 700, margin: '0 0 0.5rem 0'}}>🎁 {giftee}&apos;s Wishlist</p>
-                    {wishlist.length > 0 ? (
-                      <ul style={{margin: 0, paddingLeft: '1rem', color: '#374151'}}>
-                        {wishlist.map((w) => (
-                          <li key={w.id} style={{marginBottom: '0.35rem'}}>
-                            <strong>{w.item_name}</strong>
-                            {w.description ? <span style={{color: '#6b7280'}}> — {w.description}</span> : null}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p style={{color: '#6b7280', margin: 0, fontSize: '0.9rem'}}>{giftee} hasn&apos;t added any wishlist items yet.</p>
-                    )}
                   </div>
                 </>
               ) : (

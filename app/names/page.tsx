@@ -90,8 +90,7 @@ export default function NamesPage() {
             )}
           </div>
 
-          <Link href={`/wishlist?name=${encodeURIComponent(userName)}`} className="btn btn-block" style={{marginTop: '1.5rem', maxWidth: '300px', marginLeft: 'auto', marginRight: 'auto', display: 'block', textAlign: 'center', background: 'linear-gradient(135deg, #16a34a, #15803d)', color: 'white'}}>🎁 My Wishlist</Link>
-          <Link href="/" className="btn btn-glow btn-block" style={{marginTop: '1rem', maxWidth: '300px', marginLeft: 'auto', marginRight: 'auto', display: 'block', textAlign: 'center'}}>Done!</Link>
+          <Link href="/" className="btn btn-glow btn-block" style={{marginTop: '1.5rem', maxWidth: '300px', marginLeft: 'auto', marginRight: 'auto', display: 'block', textAlign: 'center'}}>Done!</Link>
         </div>
       </div>
       <footer className="footer">
