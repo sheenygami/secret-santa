@@ -61,3 +61,9 @@ GRANT USAGE ON SEQUENCE assignments_id_seq TO anon;
 GRANT ALL ON SEQUENCE participants_id_seq TO anon;
 GRANT ALL ON SEQUENCE families_id_seq TO anon;
 GRANT ALL ON SEQUENCE assignments_id_seq TO anon;
+
+-- Grant table privileges to the anon role (RLS policies alone are not enough).
+-- Without DELETE the app cannot reset the draw or delete rows.
+GRANT SELECT, INSERT, UPDATE, DELETE ON participants TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON families TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON assignments TO anon;

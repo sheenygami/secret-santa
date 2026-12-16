@@ -16,8 +16,8 @@ export default function SettingsPage() {
     try {
       await resetAll()
       setStatus('All data and restrictions have been reset.')
-    } catch {
-      setStatus('Reset failed. Please try again.')
+    } catch (e: any) {
+      setStatus('Reset failed: ' + (e?.message || 'Please try again.'))
     }
     setBusy(false)
   }

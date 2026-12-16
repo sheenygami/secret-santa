@@ -4,40 +4,22 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
 import Navbar from '@/components/Navbar'
+import { resetAll } from '@/lib/db'
 
 export default function ResetPage() {
   const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const handleReset = async () => {
     if (!confirm('Are you sure? This will clear ALL assignments and restrictions.')) return
-
+    setBusy(true)
     try {
-      // Call Supabase to clear assignments
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      if (supabaseUrl && supabaseKey) {
-        await fetch(`${supabaseUrl}/rest/v1/assignments`, {
-          method: 'DELETE',
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-          },
-        })
-        await fetch(`${supabaseUrl}/rest/v1/participants`, {
-          method: 'PATCH',
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal',
-          },
-          body: JSON.stringify({ cannot_draw: null }),
-        })
-      }
+      await resetAll()
       setStatus('Reset successful! All selections, assignments, and restrictions have been cleared.')
-    } catch (e) {
-      setStatus('Reset failed. Please try again.')
+    } catch (e: any) {
+      setStatus('Reset failed: ' + (e?.message || 'Please try again.'))
     }
+    setBusy(false)
   }
 
   return (
@@ -57,8 +39,8 @@ export default function ResetPage() {
               This will remove all Secret Santa assignments and clear the &quot;cannot draw&quot; restrictions.
               Participants will remain in the database.
             </p>
-            <button onClick={handleReset} className="btn btn-block" style={{background: 'linear-gradient(135deg, #dc2626, #b91c1c)', color: 'white'}}>
-              🔄 Reset All
+            <button onClick={handleReset} disabled={busy} className="btn btn-block" style={{background: 'linear-gradient(135deg, #dc2626, #b91c1c)', color: 'white'}}>
+              {busy ? 'Resetting...' : '🔄 Reset All'}
             </button>
             <Link href="/dashboard" className="btn btn-glass btn-block" style={{marginTop: '1rem'}}>Cancel</Link>
           </div>

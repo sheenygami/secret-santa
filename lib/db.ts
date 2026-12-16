@@ -136,14 +136,17 @@ export async function addAssignment(ass: Omit<Assignment, 'id' | 'created_at'>):
 export async function resetAll(): Promise<void> {
   if (!hasSupabase) {
     localStorage.removeItem('santa_assignments')
-    localStorage.removeItem('santa_wishlists')
     const all = await getParticipants()
     const cleared = all.map((p) => ({ ...p, cannot_draw: null, cannot_draw_year: null }))
     localStorage.setItem('santa_participants', JSON.stringify(cleared))
     return
   }
-  await supabase.from('assignments').delete().neq('id', 0)
-  const { data } = await supabase.from('participants').select('id')
+  const { error: delErr } = await supabase.from('assignments').delete().neq('id', 0)
+  if (delErr) {
+    throw new Error(delErr.message || 'Could not clear assignments')
+  }
+  const { data, error: selErr } = await supabase.from('participants').select('id')
+  if (selErr) throw new Error(selErr.message)
   if (data) {
     for (const row of data) {
       await supabase.from('participants').update({ cannot_draw: null, cannot_draw_year: null }).eq('id', row.id)
