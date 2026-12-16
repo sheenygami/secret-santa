@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
-import { getParticipants, getAssignments, addAssignment } from '@/lib/db'
+import { getParticipants, getAssignments, addAssignment, updateParticipant } from '@/lib/db'
 
 export default function YeyPage() {
   const [name, setName] = useState('')
@@ -35,6 +35,10 @@ export default function YeyPage() {
       const existing = assignments.find((a) => a.drawer_name === n && a.generation === gen)
       if (existing) {
         setGiftee(existing.giftee_name)
+        // Reflect the assigned giftee in the "cannot draw" field so it shows on the dashboard
+        if (participant.cannot_draw !== existing.giftee_name) {
+          await updateParticipant(participant.id, { cannot_draw: existing.giftee_name, cannot_draw_year: new Date().getFullYear() })
+        }
         return
       }
 
@@ -57,6 +61,8 @@ export default function YeyPage() {
       const chosen = candidates[Math.floor(Math.random() * candidates.length)]
       setGiftee(chosen)
       await addAssignment({ drawer_name: n, giftee_name: chosen, generation: gen })
+      // Save the assigned giftee into "cannot draw" so it appears on the dashboard
+      await updateParticipant(participant.id, { cannot_draw: chosen, cannot_draw_year: new Date().getFullYear() })
     }
 
     load()
