@@ -27,7 +27,7 @@ export default function ConfirmPage() {
           <div className="form-card">
             <div className="auth-header" style={{paddingBottom: '0.5rem'}}>
               <span className="auth-icon">🎄</span>
-              <h2 style={{fontFamily: "'Mountains of Christmas', cursive", fontSize: '2.5rem', color: 'var(--christmas-red)'}}>Step 2</h2>
+              <h2 style={{fontFamily: "'Mountains of Christmas', cursive", fontSize: '2.5rem', color: 'var(--christmas-red)'}}>Step 3</h2>
               <p style={{color: '#000', marginTop: '0.5rem', fontWeight: 600}}>Confirm your Name</p>
             </div>
             <div className="auth-form" style={{paddingTop: 0}}>

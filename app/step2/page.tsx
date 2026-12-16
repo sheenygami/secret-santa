@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
-import { getParticipants } from '@/lib/db'
+import { getParticipants, getAssignments } from '@/lib/db'
 
 export default function Step2Page() {
   const [gen, setGen] = useState('')
   const [names, setNames] = useState<string[]>([])
+  const [totalGen, setTotalGen] = useState(0)
   const [selectedName, setSelectedName] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -17,10 +18,14 @@ export default function Step2Page() {
     setGen(g)
 
     async function load() {
-      const parts = await getParticipants()
-      const genNames = parts
-        .filter((p) => p.generation === g)
-        .map((p) => p.name)
+      const [parts, assignments] = await Promise.all([getParticipants(), getAssignments()])
+      const groupParts = parts.filter((p) => p.generation === g)
+      setTotalGen(groupParts.length)
+      // Names that already drew (have an assignment) are removed from the list
+      const drawn = new Set(
+        assignments.filter((a) => a.generation === g).map((a) => a.drawer_name)
+      )
+      const genNames = groupParts.filter((p) => !drawn.has(p.name)).map((p) => p.name)
       setNames(genNames)
       setLoading(false)
     }
@@ -46,8 +51,10 @@ export default function Step2Page() {
             <div className="auth-form" style={{paddingTop: 0}}>
               {loading ? (
                 <p>Loading...</p>
-              ) : names.length === 0 ? (
+              ) : totalGen === 0 ? (
                 <p style={{textAlign: 'center', color: 'var(--text-muted)'}}>No participants in this group yet. Contact admin to add names.</p>
+              ) : names.length === 0 ? (
+                <p style={{textAlign: 'center', color: 'var(--text-muted)'}}>Everyone in this group has already drawn! 🎄</p>
               ) : (
                 <form
                   onSubmit={(e) => {
