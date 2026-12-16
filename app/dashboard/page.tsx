@@ -3,20 +3,11 @@
 import { useEffect, useState } from 'react'
 import Snowflakes from '@/components/Snowflakes'
 import Navbar from '@/components/Navbar'
-
-interface Participant {
-  id: number
-  name: string
-  family: string
-  generation: string
-  cannot_draw: string
-}
-
-interface Family {
-  id: number
-  name: string
-  order_num: number
-}
+import {
+  getParticipants, addParticipant as addParticipantDb, deleteParticipant as deleteParticipantDb, updateParticipant as updateParticipantDb,
+  getFamilies, addFamily as addFamilyDb, deleteFamily as deleteFamilyDb,
+  Participant, Family
+} from '@/lib/db'
 
 const GENERATIONS = [
   'Group 1: Baby Boomers + Gen X',
@@ -67,11 +58,10 @@ export default function DashboardPage() {
     loadData()
   }, [])
 
-  const loadData = () => {
-    const p = localStorage.getItem('santa_participants')
-    const f = localStorage.getItem('santa_families')
-    if (p) setParticipants(JSON.parse(p))
-    if (f) setFamilies(JSON.parse(f))
+  const loadData = async () => {
+    const [p, f] = await Promise.all([getParticipants(), getFamilies()])
+    setParticipants(p)
+    setFamilies(f)
   }
 
   const showMessage = (text: string, type: string) => {
@@ -80,85 +70,58 @@ export default function DashboardPage() {
     setTimeout(() => { setMessage(''); setMsgType('') }, 3000)
   }
 
-  const addParticipant = (e: React.FormEvent) => {
+  const addParticipant = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!pName || !pFamily || !pGen) {
       showMessage('Please fill in all fields.', 'error')
       return
     }
 
-    const all = [...participants]
-    const existing = all.find((p) => p.name === pName && p.generation === pGen)
+    const existing = participants.find((p) => p.name === pName && p.generation === pGen)
     if (existing) {
       showMessage('Participant already exists in this group.', 'error')
       return
     }
 
-    const newP: Participant = {
-      id: Date.now(),
-      name: pName,
-      family: pFamily,
-      generation: pGen,
-      cannot_draw: pCannot
-    }
-    all.push(newP)
-    localStorage.setItem('santa_participants', JSON.stringify(all))
-
-    // Update generation names
-    updateGenNames(pGen, all)
-
-    setParticipants(all)
+    await addParticipantDb({ name: pName, family: pFamily, generation: pGen, cannot_draw: pCannot || null, cannot_draw_year: null })
+    await loadData()
     setPName(''); setPFamily(''); setPGen(''); setPCannot('')
     showMessage('Participant added successfully!', 'success')
   }
 
-  const updateGenNames = (gen: string, allParts: Participant[]) => {
-    const genNames = allParts
-      .filter((p) => p.generation === gen)
-      .map((p) => p.name)
-    localStorage.setItem('santa_names_' + gen, JSON.stringify(genNames))
-
-    // Also store name -> gen mapping
-    genNames.forEach((n) => {
-      localStorage.setItem('santa_name_gen_' + n, gen)
-    })
-  }
-
-  const deleteParticipant = (id: number) => {
+  const deleteParticipant = async (id: number) => {
     if (!confirm('Delete this participant?')) return
-    const all = participants.filter((p) => p.id !== id)
-    localStorage.setItem('santa_participants', JSON.stringify(all))
-    setParticipants(all)
-    // Rebuild gen names for all generations
-    GENERATIONS.forEach((g) => updateGenNames(g, all))
+    await deleteParticipantDb(id)
+    await loadData()
     showMessage('Participant deleted.', 'success')
   }
 
-  const addFamily = (e: React.FormEvent) => {
+  const addFamily = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!fName || !fOrder) {
       showMessage('Please enter family name and order.', 'error')
       return
     }
-    const all = [...families]
-    if (all.find((f) => f.name === fName)) {
-      showMessage('Family already exists.', 'error')
-      return
-    }
-    all.push({ id: Date.now(), name: fName, order_num: parseInt(fOrder) })
-    all.sort((a, b) => (a.order_num || 99) - (b.order_num || 99))
-    localStorage.setItem('santa_families', JSON.stringify(all))
-    setFamilies(all)
+    await addFamilyDb({ name: fName, order_num: parseInt(fOrder) })
+    await loadData()
     setFName(''); setFOrder('')
     showMessage('Family added!', 'success')
   }
 
-  const deleteFamily = (id: number) => {
+  const deleteFamily = async (id: number) => {
     if (!confirm('Delete this family?')) return
-    const all = families.filter((f) => f.id !== id)
-    localStorage.setItem('santa_families', JSON.stringify(all))
-    setFamilies(all)
+    await deleteFamilyDb(id)
+    await loadData()
     showMessage('Family deleted.', 'success')
+  }
+
+  const saveCannotDraw = async (target: string, value: string) => {
+    const p = participants.find((pt) => pt.name === target)
+    if (!p) return
+    await updateParticipantDb(p.id, { cannot_draw: value || null })
+    await loadData()
+    setModalOpen(false)
+    showMessage('Updated restriction.', 'success')
   }
 
   const openModal = (name: string, cannot: string, gen: string) => {
@@ -168,25 +131,10 @@ export default function DashboardPage() {
     setModalOpen(true)
   }
 
-  const saveCannotDraw = (target: string, value: string) => {
-    const all = participants.map((p) =>
-      p.name === target ? { ...p, cannot_draw: value } : p
-    )
-    localStorage.setItem('santa_participants', JSON.stringify(all))
-    // Update cannot_draw in localStorage
-    if (value) {
-      localStorage.setItem('santa_cannot_' + target, value)
-    } else {
-      localStorage.removeItem('santa_cannot_' + target)
-    }
-    setParticipants(all)
-    setModalOpen(false)
-    showMessage('Updated restriction.', 'success')
-  }
-
   // Build table data
   const genData: Record<string, Record<string, Participant[]>> = {}
   participants.forEach((p) => {
+    if (!p.generation || !p.family) return
     if (!genData[p.generation]) genData[p.generation] = {}
     if (!genData[p.generation][p.family]) genData[p.generation][p.family] = []
     genData[p.generation][p.family].push(p)
@@ -296,7 +244,7 @@ export default function DashboardPage() {
                                   <div style={{fontSize: '0.75rem', fontWeight: 600, color: 'var(--christmas-red)', marginBottom: '0.15rem'}}>{fam}</div>
                                   {genData[gen][fam].map((entry) => (
                                     <span key={entry.id} className="name-tag">
-                                      <span style={{cursor: 'pointer'}} onClick={() => openModal(entry.name, entry.cannot_draw, entry.generation)}>{entry.name}</span>
+                                      <span style={{cursor: 'pointer'}} onClick={() => openModal(entry.name, entry.cannot_draw || '', entry.generation || '')}>{entry.name}</span>
                                       <button onClick={() => deleteParticipant(entry.id)} style={{color: '#dc2626', background: 'none', border: 'none', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', marginLeft: '0.15rem'}}>×</button>
                                     </span>
                                   ))}
