@@ -42,19 +42,24 @@ export default function YeyPage() {
         return
       }
 
-      const genNames = parts.filter((p) => p.generation === gen).map((p) => p.name)
+      const genParts = parts.filter((p) => p.generation === gen)
+      const genNames = genParts.map((p) => p.name)
+      const familyOf = new Map(genParts.map((p) => [p.name, p.family || '']))
       const used = assignments.filter((a) => a.generation === gen).map((a) => a.giftee_name)
       const cannotDraw = participant.cannot_draw || ''
+      const myFamily = participant.family || ''
 
       const candidates = genNames.filter((c) => {
         if (c === n) return false
         if (c === cannotDraw) return false
         if (used.includes(c)) return false
+        // Restriction: names in the same family cannot draw each other
+        if (myFamily && familyOf.get(c) === myFamily) return false
         return true
       })
 
       if (candidates.length === 0) {
-        setError('No available giftees in your generation. All names may already be assigned.')
+        setError('No available giftees for you. Everyone left is either already taken, restricted, or in your own family.')
         return
       }
 

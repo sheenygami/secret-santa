@@ -40,6 +40,7 @@ export default function SettingsPage() {
               <ul style={{margin: 0, paddingLeft: '1.2rem', color: '#374151', fontSize: '0.85rem', lineHeight: 1.8}}>
                 <li><strong>Same Group Only</strong> — giftee must be from the same group</li>
                 <li><strong>No Self-Draw</strong> — cannot assign yourself</li>
+                <li><strong>No Same Family</strong> — cannot draw a member of your own family</li>
                 <li><strong>No Restricted Draw</strong> — cannot draw the person set in Cannot Draw</li>
                 <li><strong>No Duplicate Giftee</strong> — each person can only be assigned once</li>
                 <li><strong>One Draw Per Person</strong> — each person draws exactly once</li>
