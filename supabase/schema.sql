@@ -51,3 +51,13 @@ CREATE POLICY "Allow public delete families" ON families FOR DELETE USING (true)
 
 CREATE POLICY "Allow public read assignments" ON assignments FOR SELECT USING (true);
 CREATE POLICY "Allow public insert assignments" ON assignments FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public delete assignments" ON assignments FOR DELETE USING (true);
+CREATE POLICY "Allow public update assignments" ON assignments FOR UPDATE USING (true);
+
+-- Grant sequence usage to anon role (required for INSERT with auto-increment IDs)
+GRANT USAGE ON SEQUENCE participants_id_seq TO anon;
+GRANT USAGE ON SEQUENCE families_id_seq TO anon;
+GRANT USAGE ON SEQUENCE assignments_id_seq TO anon;
+GRANT ALL ON SEQUENCE participants_id_seq TO anon;
+GRANT ALL ON SEQUENCE families_id_seq TO anon;
+GRANT ALL ON SEQUENCE assignments_id_seq TO anon;

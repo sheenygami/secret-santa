@@ -97,7 +97,7 @@ export default function YeyPage() {
               ) : (
                 <p style={{color: '#92400e'}}>Loading...</p>
               )}
-              <Link href="/" className="btn btn-glow btn-block">Done</Link>
+              <Link href={`/names?name=${encodeURIComponent(name)}`} className="btn btn-glow btn-block">Done</Link>
             </div>
           </div>
         </div>
