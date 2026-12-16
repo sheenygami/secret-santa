@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
+import { getParticipants } from '@/lib/db'
 
 export default function Step2Page() {
   const [gen, setGen] = useState('')
@@ -15,13 +16,15 @@ export default function Step2Page() {
     const g = params.get('gen') || ''
     setGen(g)
 
-    // Fetch participants for this generation from localStorage or API
-    // For now, use localStorage to store names per generation
-    const stored = localStorage.getItem('santa_names_' + g)
-    if (stored) {
-      setNames(JSON.parse(stored))
+    async function load() {
+      const parts = await getParticipants()
+      const genNames = parts
+        .filter((p) => p.generation === g)
+        .map((p) => p.name)
+      setNames(genNames)
+      setLoading(false)
     }
-    setLoading(false)
+    load()
   }, [])
 
   return (

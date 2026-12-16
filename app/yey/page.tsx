@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
+import { getParticipants, getAssignments, addAssignment } from '@/lib/db'
 
 export default function YeyPage() {
   const [name, setName] = useState('')
@@ -19,57 +20,46 @@ export default function YeyPage() {
       return
     }
 
-    // Check if already assigned
-    const assigned = localStorage.getItem('santa_assignment_' + n)
-    if (assigned) {
-      setGiftee(assigned)
-      return
+    async function load() {
+      const parts = await getParticipants()
+      const assignments = await getAssignments()
+
+      const participant = parts.find((p) => p.name === n)
+      if (!participant || !participant.generation) {
+        setError('Could not find your generation group.')
+        return
+      }
+
+      const gen = participant.generation
+
+      const existing = assignments.find((a) => a.drawer_name === n && a.generation === gen)
+      if (existing) {
+        setGiftee(existing.giftee_name)
+        return
+      }
+
+      const genNames = parts.filter((p) => p.generation === gen).map((p) => p.name)
+      const used = assignments.filter((a) => a.generation === gen).map((a) => a.giftee_name)
+      const cannotDraw = participant.cannot_draw || ''
+
+      const candidates = genNames.filter((c) => {
+        if (c === n) return false
+        if (c === cannotDraw) return false
+        if (used.includes(c)) return false
+        return true
+      })
+
+      if (candidates.length === 0) {
+        setError('No available giftees in your generation. All names may already be assigned.')
+        return
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)]
+      setGiftee(chosen)
+      await addAssignment({ drawer_name: n, giftee_name: chosen, generation: gen })
     }
 
-    // Get generation for this name
-    const gen = localStorage.getItem('santa_name_gen_' + n)
-    if (!gen) {
-      setError('Could not find your generation group.')
-      return
-    }
-
-    // Get all names in this generation
-    const namesJson = localStorage.getItem('santa_names_' + gen)
-    if (!namesJson) {
-      setError('No participants found.')
-      return
-    }
-
-    const allNames: string[] = JSON.parse(namesJson)
-
-    // Get used giftees
-    const usedJson = localStorage.getItem('santa_used_giftees_' + gen) || '[]'
-    const used: string[] = JSON.parse(usedJson)
-
-    // Get cannot_draw for this person
-    const cannotDraw = localStorage.getItem('santa_cannot_' + n) || ''
-
-    // Filter candidates
-    const candidates = allNames.filter((c: string) => {
-      if (c === n) return false
-      if (c === cannotDraw) return false
-      if (used.includes(c)) return false
-      return true
-    })
-
-    if (candidates.length === 0) {
-      setError('No available giftees in your generation. All names may already be assigned.')
-      return
-    }
-
-    // Pick random
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)]
-    setGiftee(chosen)
-
-    // Save assignment
-    localStorage.setItem('santa_assignment_' + n, chosen)
-    used.push(chosen)
-    localStorage.setItem('santa_used_giftees_' + gen, JSON.stringify(used))
+    load()
   }, [])
 
   return (
