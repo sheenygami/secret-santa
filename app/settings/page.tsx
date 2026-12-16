@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Snowflakes from '@/components/Snowflakes'
 import Navbar from '@/components/Navbar'
-import { resetAll, hasSupabase } from '@/lib/db'
+import { resetAll } from '@/lib/db'
 
 export default function SettingsPage() {
   const [status, setStatus] = useState('')
@@ -45,15 +45,6 @@ export default function SettingsPage() {
                 <li><strong>One Draw Per Person</strong> — each person draws exactly once</li>
                 <li><strong>Persistence</strong> — assignments are saved in the database</li>
               </ul>
-            </div>
-
-            {/* Storage status */}
-            <div className="form-card" style={{marginBottom: '1.5rem'}}>
-              <h2 style={{color: '#991b1b', marginTop: 0, marginBottom: '1rem', fontSize: '1.25rem'}}>💾 Storage</h2>
-              <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid #f3f4f6', fontSize: '0.9rem'}}>
-                <span style={{fontWeight: 600, color: '#6b7280'}}>Backend</span>
-                <span style={{color: '#111827'}}>{hasSupabase ? 'Supabase (connected)' : 'Local browser storage'}</span>
-              </div>
             </div>
 
             {/* Danger zone */}
