@@ -1,4 +1,5 @@
 import { supabase, hasSupabase } from './supabase'
+export { hasSupabase }
 
 export interface Participant {
   id: number
@@ -129,4 +130,67 @@ export async function addAssignment(ass: Omit<Assignment, 'id' | 'created_at'>):
     return
   }
   await supabase.from('assignments').insert(ass)
+}
+
+// Reset everything (admin)
+export async function resetAll(): Promise<void> {
+  if (!hasSupabase) {
+    localStorage.removeItem('santa_assignments')
+    localStorage.removeItem('santa_wishlists')
+    const all = await getParticipants()
+    const cleared = all.map((p) => ({ ...p, cannot_draw: null, cannot_draw_year: null }))
+    localStorage.setItem('santa_participants', JSON.stringify(cleared))
+    return
+  }
+  await supabase.from('assignments').delete().neq('id', 0)
+  const { data } = await supabase.from('participants').select('id')
+  if (data) {
+    for (const row of data) {
+      await supabase.from('participants').update({ cannot_draw: null, cannot_draw_year: null }).eq('id', row.id)
+    }
+  }
+}
+
+// Wishlists
+export interface WishlistItem {
+  id: number
+  owner_name: string
+  generation: string
+  item_name: string
+  description: string | null
+  created_at: string
+}
+
+export async function getWishlist(ownerName: string, generation?: string): Promise<WishlistItem[]> {
+  if (!hasSupabase) {
+    const raw = localStorage.getItem('santa_wishlists')
+    const all: WishlistItem[] = raw ? JSON.parse(raw) : []
+    return all.filter((w) => w.owner_name === ownerName && (!generation || w.generation === generation))
+  }
+  let q = supabase.from('wishlists').select('*').eq('owner_name', ownerName)
+  if (generation) q = q.eq('generation', generation)
+  const { data, error } = await q.order('created_at', { ascending: false })
+  if (error) { console.error(error); return [] }
+  return data || []
+}
+
+export async function addWishlistItem(item: Omit<WishlistItem, 'id' | 'created_at'>): Promise<void> {
+  if (!hasSupabase) {
+    const raw = localStorage.getItem('santa_wishlists')
+    const all: WishlistItem[] = raw ? JSON.parse(raw) : []
+    all.push({ ...item, id: Date.now(), created_at: new Date().toISOString() })
+    localStorage.setItem('santa_wishlists', JSON.stringify(all))
+    return
+  }
+  await supabase.from('wishlists').insert(item)
+}
+
+export async function deleteWishlistItem(id: number): Promise<void> {
+  if (!hasSupabase) {
+    const raw = localStorage.getItem('santa_wishlists')
+    const all: WishlistItem[] = raw ? JSON.parse(raw) : []
+    localStorage.setItem('santa_wishlists', JSON.stringify(all.filter((w) => w.id !== id)))
+    return
+  }
+  await supabase.from('wishlists').delete().eq('id', id)
 }

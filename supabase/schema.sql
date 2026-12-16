@@ -32,10 +32,21 @@ CREATE TABLE IF NOT EXISTS assignments (
     UNIQUE(drawer_name, generation)
 );
 
+-- Wishlists table (gift ideas each participant shares with their Secret Santa)
+CREATE TABLE IF NOT EXISTS wishlists (
+    id SERIAL PRIMARY KEY,
+    owner_name VARCHAR(100) NOT NULL,
+    generation VARCHAR(100) NOT NULL,
+    item_name VARCHAR(255) NOT NULL,
+    description TEXT DEFAULT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::TEXT, NOW()) NOT NULL
+);
+
 -- Enable Row Level Security (RLS)
 ALTER TABLE participants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE families ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE wishlists ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for public read/write (simple approach for family app)
 -- In production, you should restrict this properly
@@ -54,10 +65,17 @@ CREATE POLICY "Allow public insert assignments" ON assignments FOR INSERT WITH C
 CREATE POLICY "Allow public delete assignments" ON assignments FOR DELETE USING (true);
 CREATE POLICY "Allow public update assignments" ON assignments FOR UPDATE USING (true);
 
+CREATE POLICY "Allow public read wishlists" ON wishlists FOR SELECT USING (true);
+CREATE POLICY "Allow public insert wishlists" ON wishlists FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update wishlists" ON wishlists FOR UPDATE USING (true);
+CREATE POLICY "Allow public delete wishlists" ON wishlists FOR DELETE USING (true);
+
 -- Grant sequence usage to anon role (required for INSERT with auto-increment IDs)
 GRANT USAGE ON SEQUENCE participants_id_seq TO anon;
 GRANT USAGE ON SEQUENCE families_id_seq TO anon;
 GRANT USAGE ON SEQUENCE assignments_id_seq TO anon;
+GRANT USAGE ON SEQUENCE wishlists_id_seq TO anon;
 GRANT ALL ON SEQUENCE participants_id_seq TO anon;
 GRANT ALL ON SEQUENCE families_id_seq TO anon;
 GRANT ALL ON SEQUENCE assignments_id_seq TO anon;
+GRANT ALL ON SEQUENCE wishlists_id_seq TO anon;

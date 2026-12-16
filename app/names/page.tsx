@@ -8,12 +8,14 @@ import { getParticipants, getAssignments } from '@/lib/db'
 export default function NamesPage() {
   const [names, setNames] = useState<{ name: string; status: string }[]>([])
   const [genLabel, setGenLabel] = useState('')
+  const [userName, setUserName] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function load() {
       const params = new URLSearchParams(window.location.search)
       const userName = params.get('name') || ''
+      setUserName(userName)
 
       const parts = await getParticipants()
       const assignments = await getAssignments()
@@ -88,7 +90,8 @@ export default function NamesPage() {
             )}
           </div>
 
-          <Link href="/" className="btn btn-glow btn-block" style={{marginTop: '1.5rem', maxWidth: '300px', marginLeft: 'auto', marginRight: 'auto', display: 'block', textAlign: 'center'}}>Done!</Link>
+          <Link href={`/wishlist?name=${encodeURIComponent(userName)}`} className="btn btn-block" style={{marginTop: '1.5rem', maxWidth: '300px', marginLeft: 'auto', marginRight: 'auto', display: 'block', textAlign: 'center', background: 'linear-gradient(135deg, #16a34a, #15803d)', color: 'white'}}>🎁 My Wishlist</Link>
+          <Link href="/" className="btn btn-glow btn-block" style={{marginTop: '1rem', maxWidth: '300px', marginLeft: 'auto', marginRight: 'auto', display: 'block', textAlign: 'center'}}>Done!</Link>
         </div>
       </div>
       <footer className="footer">

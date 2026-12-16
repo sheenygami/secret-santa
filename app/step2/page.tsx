@@ -53,7 +53,7 @@ export default function Step2Page() {
                   onSubmit={(e) => {
                     e.preventDefault()
                     if (selectedName) {
-                      window.location.href = `/yey?name=${encodeURIComponent(selectedName)}`
+                      window.location.href = `/confirm?name=${encodeURIComponent(selectedName)}&gen=${encodeURIComponent(gen)}`
                     }
                   }}
                 >

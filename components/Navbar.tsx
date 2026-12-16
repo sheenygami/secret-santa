@@ -29,7 +29,8 @@ export default function Navbar() {
             <>
               <span className="user-greeting">Ho Ho Ho, {userName}!</span>
               <Link href="/dashboard" className="btn btn-glass">Dashboard</Link>
-              <Link href="/reset" className="btn btn-glass">Reset</Link>
+              <Link href="/admin_names" className="btn btn-glass">Admin</Link>
+              <Link href="/settings" className="btn btn-glass">Settings</Link>
               <button onClick={handleLogout} className="btn btn-glass">Logout</button>
             </>
           ) : (
